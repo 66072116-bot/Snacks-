@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ผู้ช่วยขายขนมสำหรับเด็ก</title>
+  <meta name="description" content="เว็บแอปผู้ช่วยขายสินค้าขนมสำหรับเด็ก พร้อมฟิลเตอร์อายุ-ภูมิแพ้ น้ำตาล รถเข็น และแชตช่วยเลือกขนมที่เหมาะสม" />
+  <style>
+    :root{
+      --bg:#f7fafc;
+      --card:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --brand:#4f46e5;
+      --brand-2:#14b8a6;
+      --accent:#f59e0b;
+      --danger:#ef4444;
+      --ok:#16a34a;
+      --chip:#eef2ff;
+      --line:#e5e7eb;
+      --shadow:0 8px 24px rgba(0,0,0,.06);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Thai", "Noto Sans", Arial, sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#f9fbff 0%, #f7fafc 100%);
+    }
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(180%) blur(8px);
+      background:rgba(255,255,255,.8);
+      border-bottom:1px solid var(--line);
+    }
+    .nav{
+      max-width:1200px; margin:auto; padding:14px 16px;
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+    }
+    .brand{display:flex; gap:10px; align-items:center}
+    .logo{
+      width:40px; height:40px; border-radius:10px;
+      background: conic-gradient(from 120deg, var(--brand), var(--brand-2), #60a5fa, var(--brand));
+      box-shadow: var(--shadow);
+    }
+    .brand h1{font-size:18px; margin:0}
+    .search{
+      flex:1; display:flex; gap:8px; align-items:center; max-width:560px;
+      background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 12px;
+    }
+    .search input{border:none; outline:none; width:100%; font-size:15px; background:transparent}
+    .pill{
+      display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px;
+      background:var(--chip); color:var(--brand); border:1px solid #e0e7ff; font-weight:600; cursor:pointer;
+    }
+    .layout{
+      max-width:1200px; margin:18px auto; padding:0 16px;
+      display:grid; grid-template-columns:280px 1fr 320px; gap:16px;
+    }
+    @media (max-width:1100px){ .layout{ grid-template-columns:260px 1fr; } .assistant{ display:none; } }
+    @media (max-width:800px){
+      .layout{ grid-template-columns:1fr; }
+      .filters{ order:2 }
+      .products{ order:1 }
+      .assistant{ display:none; }
+    }
+    .panel{
+      background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+    }
+    .filters{ padding:14px; position:sticky; top:80px; max-height:calc(100vh - 100px); overflow:auto}
+    .filters h3{margin:10px 0 6px 0; font-size:14px; color:var(--muted)}
+    .filters .row{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+    .chips{display:flex; flex-wrap:wrap; gap:8px}
+    .check{display:flex; align-items:center; gap:8px; margin:6px 0; font-size:14px}
+    .range{display:flex; gap:8px; align-items:center}
+    .range input[type="range"]{width:100%}
+    .products{padding:10px}
+    .toolbar{
+      display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 2px 14px;
+    }
+    .toolbar select, .toolbar button{
+      padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#fff
+    }
+    .grid{
+      display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;
+    }
+    @media (max-width:1050px){ .grid{ grid-template-columns:repeat(2, 1fr);} }
+    @media (max-width:620px){ .grid{ grid-template-columns:1fr; } }
+    .card{
+      border:1px solid var(--line); border-radius:16px; background:var(--card); box-shadow:var(--shadow); overflow:hidden; display:flex; flex-direction:column;
+    }
+    .img{
+      aspect-ratio: 16/10; background:linear-gradient(135deg,#fff 0%, #f0f7ff 100%);
+      display:flex; align-items:center; justify-content:center; font-weight:700; color:#475569; font-size:22px;
+    }
+    .content{ padding:12px 12px 6px 12px; display:flex; flex-direction:column; gap:8px }
+    .tags{display:flex; flex-wrap:wrap; gap:6px}
+    .tag{font-size:12px; padding:4px 8px; border-radius:999px; background:#f1f5f9; border:1px solid #e2e8f0}
+    .price{font-weight:800; font-size:18px}
+    .meta{font-size:12px; color:var(--muted)}
+    .row-b{display:flex; align-items:center; justify-content:space-between; gap:8px}
+    .btn{
+      padding:10px 12px; border:none; border-radius:12px; background:var(--brand); color:white; font-weight:700; cursor:pointer;
+    }
+    .btn.secondary{ background:#e2e8f0; color:#111827; font-weight:600 }
+    .btn.warn{ background:var(--danger) }
+    .stock{font-size:12px; color:#059669; font-weight:700}
+    .low{color:var(--danger)}
+    .assistant{ padding:12px; position:sticky; top:80px; max-height:calc(100vh - 100px); overflow:auto }
+    .chat{ display:flex; flex-direction:column; gap:10px }
+    .bubble{ padding:10px 12px; border-radius:12px; background:#f8fafc; border:1px solid var(--line); font-size:14px }
+    .me{ background:#eef2ff; border-color:#e0e7ff }
+    .quick{ display:flex; flex-wrap:wrap; gap:6px }
+    .quick button{ font-size:12px; border:1px solid var(--line); padding:6px 8px; border-radius:999px; background:#fff; cursor:pointer }
+    .cart-toggle{
+      position:fixed; right:16px; bottom:16px; z-index:60;
+      display:flex; gap:8px; align-items:center;
+      padding:10px 14px; border-radius:999px; border:1px solid var(--line); background:#fff; box-shadow:var(--shadow); cursor:pointer;
+    }
+    .cart-panel{
+      position:fixed; top:0; right:0; height:100%; width:380px; max-width:100%;
+      background:#fff; box-shadow:-12px 0 40px rgba(0,0,0,.12); border-left:1px solid var(--line);
+      transform:translateX(100%); transition:transform .25s ease; z-index:70; display:flex; flex-direction:column;
+    }
+    .cart-panel.open{ transform:translateX(0) }
+    .cart-head{ padding:14px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between }
+    .cart-body{ padding:12px; overflow:auto; flex:1; display:flex; flex-direction:column; gap:10px}
+    .cart-item{ border:1px solid var(--line); border-radius:12px; padding:10px; display:grid; grid-template-columns:48px 1fr auto; gap:10px; align-items:center}
+    .qty{ display:flex; align-items:center; gap:8px }
+    .qty button{ width:28px; height:28px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer }
+    .cart-foot{ padding:12px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:8px}
+    .coupon{ display:flex; gap:8px }
+    .coupon input{ flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--line) }
+    .note{ font-size:12px; color:var(--muted) }
+    .badge{ display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; background:#ecfeff; border:1px solid #cffafe; color:#0e7490; font-size:12px; font-weight:700 }
+    .danger{ color:var(--danger) }
+    .ok{ color:var(--ok) }
+    footer{ max-width:1200px; margin:18px auto 40px; padding:0 16px; color:var(--muted); font-size:12px }
+    dialog{ border:none; border-radius:14px; padding:0; box-shadow:var(--shadow); width:min(540px, 92vw) }
+    .modal{ padding:16px }
+    .modal h3{ margin:0 0 8px 0 }
+    .modal .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
+    .modal .close{ position:absolute; top:8px; right:10px; border:none; background:#fff; border-radius:10px; padding:6px 8px; cursor:pointer; border:1px solid var(--line)}
+    /* Accessiblity focus */
+    :focus-visible{ outline:3px solid #93c5fd; outline-offset:2px }
+  </style>
+</head>
+<body>
+  <header role="banner">
+    <div class="nav" aria-label="แถบนำทาง">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <h1 aria-label="ผู้ช่วยขายขนมสำหรับเด็ก">Snack Buddy 👶🍪</h1>
+      </div>
+      <div class="search" role="search">
+        <input id="q" type="search" placeholder="ค้นหาชื่อสินค้า/รสชาติ เช่น คุ้กกี้ ช็อกโกแลต" aria-label="ค้นหาสินค้า" />
+        <button class="pill" id="resetFilters" title="ล้างตัวกรอง">ล้างตัวกรอง</button>
+      </div>
+      <button class="pill" id="openCart" aria-label="เปิดรถเข็น">รถเข็น <span id="cartCount">0</span></button>
+    </div>
+  </header>
+
+  <main class="layout" role="main">
+    <!-- ฟิลเตอร์ -->
+    <aside class="panel filters" aria-label="ตัวกรองสินค้า">
+      <h2 style="margin:4px 0 8px">ตัวกรอง</h2>
+
+      <h3>ช่วงอายุ (ปี)</h3>
+      <div class="range">
+        <input type="range" id="ageMin" min="1" max="12" value="3" />
+        <span><strong id="ageMinVal">3</strong>+</span>
+      </div>
+
+      <h3>น้ำตาลต่อหน่วย (กรัม) – สูงสุด</h3>
+      <div class="range">
+        <input type="range" id="sugarMax" min="0" max="25" value="15" />
+        <span><strong id="sugarMaxVal">15</strong> g</span>
+      </div>
+
+      <h3>งบประมาณ – ราคาไม่เกิน (฿)</h3>
+      <div class="range">
+        <input type="range" id="priceMax" min="10" max="200" value="120" />
+        <span><strong id="priceMaxVal">120</strong> ฿</span>
+      </div>
+
+      <h3>ประเภทขนม</h3>
+      <div class="chips" id="typeChips" role="group" aria-label="เลือกประเภทขนม">
+        <!-- สร้างด้วย JS -->
+      </div>
+
+      <h3>เลี่ยงภูมิแพ้</h3>
+      <label class="check"><input type="checkbox" id="allergenNuts" /> ถั่ว</label>
+      <label class="check"><input type="checkbox" id="allergenDairy" /> นม/แลคโตส</label>
+      <label class="check"><input type="checkbox" id="allergenGluten" /> กลูเตน</label>
+
+      <h3>ข้อกำหนดอาหาร</h3>
+      <label class="check"><input type="checkbox" id="vegan" /> มังสวิรัติ/วีแกน</label>
+      <label class="check"><input type="checkbox" id="halal" /> Halal</label>
+
+      <h3>ฟีเจอร์</h3>
+      <label class="check"><input type="checkbox" id="onlyLowSugar" /> น้ำตาลต่ำ (&le; 10g)</label>
+      <label class="check"><input type="checkbox" id="onlyInStock" /> แสดงเฉพาะที่มีสินค้า</label>
+    </aside>
+
+    <!-- สินค้า -->
+    <section class="panel products" aria-label="รายการสินค้า">
+      <div class="toolbar">
+        <div class="badge" id="activeSummary">แสดงสินค้าทั้งหมด</div>
+        <div style="display:flex; gap:8px; align-items:center">
+          <label for="sort" class="meta">เรียงโดย</label>
+          <select id="sort" aria-label="เรียงลำดับ">
+            <option value="popular">แนะนำ</option>
+            <option value="price-asc">ราคาต่ำ→สูง</option>
+            <option value="price-desc">ราคาสูง→ต่ำ</option>
+            <option value="sugar-asc">น้ำตาลต่ำ→สูง</option>
+            <option value="age-asc">เหมาะกับอายุต่ำสุด</option>
+          </select>
+          <button class="secondary btn" id="suggest">ให้ผู้ช่วยแนะนำ</button>
+        </div>
+      </div>
+      <div id="grid" class="grid" aria-live="polite" aria-busy="false"></div>
+    </section>
+
+    <!-- ผู้ช่วยขาย -->
+    <aside class="panel assistant" aria-label="ผู้ช่วยขาย">
+      <h2 style="margin:6px 0 12px">ผู้ช่วยขาย 🤖</h2>
+      <div class="chat" id="chat" aria-live="polite">
+        <div class="bubble">
+          สวัสดีค่ะ/ครับ! บอกช่วงอายุ งบ และต้องเลี่ยงอะไรไหม เดี๋ยวช่วยคัดให้เหมาะกับเด็กได้เลย
+        </div>
+      </div>
+      <div class="quick" aria-label="คำถามด่วน">
+        <button data-msg="แนะนำขนมสำหรับอายุ 3-5 ปี น้ำตาลไม่เกิน 10 กรัม">เด็ก 3–5 ปี น้ำตาลต่ำ</button>
+        <button data-msg="ขอแบบไม่มีกลูเตน งบไม่เกิน 60 บาท">ไม่มีกลูเตน &lt;= ฿60</button>
+        <button data-msg="มีตัวเลือกฮาลาลสำหรับเด็ก 6 ปีไหม">ฮาลาล อายุ 6 ปี</button>
+        <button data-msg="แนะนำของทานเล่นไปโรงเรียน ราคาประหยัด">ไปโรงเรียน ประหยัด</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px">
+        <input id="chatInput" type="text" placeholder="พิมพ์เพื่อถามผู้ช่วย…" style="flex:1; padding:10px; border-radius:10px; border:1px solid var(--line)" />
+        <button class="btn" id="chatSend">ส่ง</button>
+      </div>
+      <p class="note" style="margin-top:10px">
+        * ผู้ช่วยนี้เป็นกฏพื้นฐาน ช่วยเสนอแนะตามข้อมูลโภชนาการ/ภูมิแพ้ที่ระบุ — โปรดตรวจฉลากจริงก่อนซื้อ
+      </p>
+    </aside>
+  </main>
+
+  <!-- รถเข็น -->
+  <button class="cart-toggle" id="fabCart" aria-label="เปิดรถเข็น">🛒 <strong id="fabCount">0</strong> ชิ้น</button>
+  <aside class="cart-panel" id="cartPanel" aria-labelledby="cartTitle">
+    <div class="cart-head">
+      <h3 id="cartTitle" style="margin:0">รถเข็น</h3>
+      <button id="closeCart" class="pill">ปิด</button>
+    </div>
+    <div class="cart-body" id="cartList"></div>
+    <div class="cart-foot">
+      <div class="coupon">
+        <input id="coupon" placeholder="รหัสคูปอง (เช่น KID10)" aria-label="กรอกรหัสคูปอง" />
+        <button class="btn secondary" id="applyCoupon">ใช้คูปอง</button>
+      </div>
+      <div class="row-b">
+        <div>
+          <div class="meta">ยอดรวม</div>
+          <div class="price" id="subtotal">฿0</div>
+        </div>
+        <div>
+          <div class="meta">ส่วนลด</div>
+          <div class="price" id="discount">-฿0</div>
+        </div>
+      </div>
+      <div class="row-b">
+        <div class="badge">รวมสุทธิ</div>
+        <div class="price" id="total">฿0</div>
+      </div>
+      <button class="btn" id="checkout">ชำระเงินจำลอง</button>
+      <p class="note">เมื่อกด “ชำระเงินจำลอง” จะล้างรถเข็น (สาธิต)</p>
+    </div>
+  </aside>
+
+  <!-- โภชนาการ -->
+  <dialog id="nutritionDialog">
+    <div class="modal">
+      <button class="close" id="closeNut">✕</button>
+      <h3 id="nutriTitle">ข้อมูลโภชนาการ</h3>
+      <div id="nutriBody"></div>
+    </div>
+  </dialog>
+
+  <footer>
+    <p>คำเตือนด้านสุขภาพ: เด็กควรรับประทานน้ำตาลอย่างเหมาะสม เลือกขนมที่สมดุล และดื่มน้ำเปล่าให้เพียงพอ ผู้ปกครองโปรดอ่านฉลากโภชนาการและคำเตือนภูมิแพ้ทุกครั้งก่อนซื้อ</p>
+  </footer>
+
+  <script>
+  // ----- ข้อมูลจำลองสินค้า -----
+  const PRODUCTS = [
+    {
+      id: 'CK101', name: 'คุ้กกี้ธัญพืช Mini Bites', type: 'คุ้กกี้',
+      price: 35, sugar: 8, ageMin: 3, stock: 24,
+      tags: ['ไฟเบอร์สูง','กลูเตนมี'],
+      allergens: ['กลูเตน'],
+      dietary: { vegan:false, halal:true },
+      nutrition: { kcal:110, sugar:8, protein:2, fat:4, sodium:75 },
+      imageText: 'Cookie'
+    },
+    {
+      id: 'GF201', name: 'ข้าวพองกรอบ รสน้ำผึ้ง', type: 'ข้าวพอง',
+      price: 25, sugar: 6, ageMin: 2, stock: 14,
+      tags: ['กรุบกรอบ','กลูเตนฟรี'],
+      allergens: [],
+      dietary: { vegan:false, halal:true },
+      nutrition: { kcal:90, sugar:6, protein:1, fat:1, sodium:60 },
+      imageText: 'Rice Pop'
+    },
+    {
+      id: 'FR301', name: 'ผลไม้อบกรอบ มิกซ์เบอร์รี่', type: 'ผลไม้อบกรอบ',
+      price: 49, sugar: 9, ageMin: 3, stock: 3,
+      tags: ['น้ำตาลต่ำ','ไม่ใส่น้ำตาลเพิ่ม'],
+      allergens: [],
+      dietary: { vegan:true, halal:true },
+      nutrition: { kcal:70, sugar:9, protein:1, fat:0, sodium:5 },
+      imageText: 'Fruit'
+    },
+    {
+      id: 'GD401', name: 'เยลลี่รูปสัตว์ ผสมน้ำผลไม้', type: 'เยลลี่',
+      price: 19, sugar: 12, ageMin: 4, stock: 40,
+      tags: ['เคี้ยวหนึบ','มีเจลาติน'],
+      allergens: [],
+      dietary: { vegan:false, halal:false },
+      nutrition: { kcal:80, sugar:12, protein:1, fat:0, sodium:10 },
+      imageText: 'Gummy'
+    },
+    {
+      id: 'CR501', name: 'แครกเกอร์ชีส Little Stars', type: 'แครกเกอร์',
+      price: 29, sugar: 5, ageMin: 4, stock: 0,
+      tags: ['แคลเซียมเสริม'],
+      allergens: ['นม','กลูเตน'],
+      dietary: { vegan:false, halal:true },
+      nutrition: { kcal:105, sugar:5, protein:3, fat:3, sodium:120 },
+      imageText: 'Cracker'
+    },
+    {
+      id: 'NF601', name: 'บาร์ข้าวโอ๊ต & ถั่วรวม', type: 'ซีเรียลบาร์',
+      price: 45, sugar: 10, ageMin: 6, stock: 11,
+      tags: ['อิ่มท้อง','โปรตีน 4g'],
+      allergens: ['ถั่ว','กลูเตน'],
+      dietary: { vegan:true, halal:true },
+      nutrition: { kcal:140, sugar:10, protein:4, fat:5, sodium:85 },
+      imageText: 'Oat Bar'
+    },
+    {
+      id: 'DF701', name: 'โยเกิร์ตพอช รสสตรอว์เบอร์รี่', type: 'โยเกิร์ต',
+      price: 35, sugar: 11, ageMin: 3, stock: 18,
+      tags: ['แคลเซียม','โพรไบโอติก'],
+      allergens: ['นม'],
+      dietary: { vegan:false, halal:true },
+      nutrition: { kcal:95, sugar:11, protein:3, fat:2, sodium:70 },
+      imageText: 'Yogurt'
+    },
+    {
+      id: 'VG801', name: 'มันหวานอบกรอบ', type: 'ผักอบกรอบ',
+      price: 39, sugar: 7, ageMin: 2, stock: 25,
+      tags: ['ไฟเบอร์สูง','วีแกน'],
+      allergens: [],
+      dietary: { vegan:true, halal:true },
+      nutrition: { kcal:85, sugar:7, protein:1, fat:1, sodium:40 },
+      imageText: 'Veg Chips'
+    },
+    {
+      id: 'HL901', name: 'มาร์ชเมลโลว์ฮาลาล Mini', type: 'มาร์ชเมลโลว์',
+      price: 20, sugar: 13, ageMin: 5, stock: 30,
+      tags: ['ฮาลาล'],
+      allergens: [],
+      dietary: { vegan:false, halal:true },
+      nutrition: { kcal:95, sugar:13, protein:1, fat:0, sodium:15 },
+      imageText: 'Marsh'
+    }
+  ];
+
+  const TYPES = [...new Set(PRODUCTS.map(p => p.type))];
+  const state = {
+    q: '', ageMin: 3, sugarMax: 15, priceMax: 120,
+    types: new Set(), avoid: { nuts:false, dairy:false, gluten:false },
+    onlyLowSugar:false, onlyInStock:false, dietary:{ vegan:false, halal:false },
+    sort:'popular'
+  };
+  const cart = JSON.parse(localStorage.getItem('cart')||'{}'); // {id:qty}
+  const coupons = {
+    'KID10': { type:'percent', value:10, note:'ลด 10% ทุกชิ้น' },
+    'SUGAR5': { type:'flat', value:5, note:'ลด 5 บาท เมื่อเลือกน้ำตาล ≤10g' }
+  };
+
+  // ----- DOM helpers -----
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => [...document.querySelectorAll(sel)];
+
+  function formatTHB(n){ return '฿' + n.toLocaleString('th-TH'); }
+
+  // ----- สร้างชิปประเภท -----
+  const typeWrap = $('#typeChips');
+  TYPES.forEach(t=>{
+    const b = document.createElement('button');
+    b.className='pill'; b.setAttribute('aria-pressed','false');
+    b.textContent=t;
+    b.addEventListener('click',()=>{
+      if(state.types.has(t)){ state.types.delete(t); b.setAttribute('aria-pressed','false'); }
+      else { state.types.add(t); b.setAttribute('aria-pressed','true'); }
+      render();
+    });
+    typeWrap.appendChild(b);
+  });
+
+  // ----- ฟิลด์ค้นหาและสไลเดอร์ -----
+  const bindRange = (id, key, labelId) => {
+    const el = $(id), lbl=$(labelId);
+    const update = ()=>{ state[key] = Number(el.value); lbl.textContent = el.value; render(); };
+    el.addEventListener('input', update); update();
+  };
+  $('#q').addEventListener('input', e=>{ state.q = e.target.value.trim().toLowerCase(); render(); });
+  bindRange('#ageMin','ageMin','#ageMinVal');
+  bindRange('#sugarMax','sugarMax','#sugarMaxVal');
+  bindRange('#priceMax','priceMax','#priceMaxVal');
+
+  // checkboxes
+  $('#allergenNuts').onchange = e=>{ state.avoid.nuts = e.target.checked; render(); }
+  $('#allergenDairy').onchange = e=>{ state.avoid.dairy = e.target.checked; render(); }
+  $('#allergenGluten').onchange = e=>{ state.avoid.gluten = e.target.checked; render(); }
+  $('#vegan').onchange = e=>{ state.dietary.vegan = e.target.checked; render(); }
+  $('#halal').onchange = e=>{ state.dietary.halal = e.target.checked; render(); }
+  $('#onlyLowSugar').onchange = e=>{ state.onlyLowSugar = e.target.checked; render(); }
+  $('#onlyInStock').onchange = e=>{ state.onlyInStock = e.target.checked; render(); }
+  $('#sort').onchange = e=>{ state.sort = e.target.value; render(); }
+
+  $('#resetFilters').onclick = ()=>{
+    Object.assign(state,{
+      q:'', ageMin:3, sugarMax:15, priceMax:120, types:new Set(),
+      avoid:{nuts:false,dairy:false,gluten:false},
+      onlyLowSugar:false, onlyInStock:false, dietary:{vegan:false, halal:false}, sort:'popular'
+    });
+    $('#q').value='';
+    $$('#typeChips .pill').forEach(b=>b.setAttribute('aria-pressed','false'));
+    $$('#filters input[type=checkbox]').forEach(c=> c.checked=false);
+    $('#ageMin').value=3; $('#ageMinVal').textContent=3;
+    $('#sugarMax').value=15; $('#sugarMaxVal').textContent=15;
+    $('#priceMax').value=120; $('#priceMaxVal').textContent=120;
+    render();
+  };
+
+  // ----- กรอง + เรียง -----
+  function applyFilters(list){
+    let out = list.filter(p=>{
+      if(state.q && !(p.name+ ' ' + p.type + ' ' + p.tags.join(' ')).toLowerCase().includes(state.q)) return false;
+      if(p.ageMin > state.ageMin) return false;
+      if(p.sugar > state.sugarMax) return false;
+      if(p.price > state.priceMax) return false;
+      if(state.types.size && !state.types.has(p.type)) return false;
+      if(state.onlyLowSugar && p.sugar>10) return false;
+      if(state.onlyInStock && p.stock<=0) return false;
+      if(state.avoid.nuts && p.allergens.includes('ถั่ว')) return false;
+      if(state.avoid.dairy && p.allergens.includes('นม')) return false;
+      if(state.avoid.gluten && p.allergens.includes('กลูเตน')) return false;
+      if(state.dietary.vegan && !p.dietary.vegan) return false;
+      if(state.dietary.halal && !p.dietary.halal) return false;
+      return true;
+    });
+    switch(state.sort){
+      case 'price-asc': out.sort((a,b)=>a.price-b.price); break;
+      case 'price-desc': out.sort((a,b)=>b.price-a.price); break;
+      case 'sugar-asc': out.sort((a,b)=>a.sugar-b.sugar); break;
+      case 'age-asc': out.sort((a,b)=>a.ageMin-b.ageMin); break;
+      default: out.sort((a,b)=> (b.stock>0)-(a.stock>0) || a.price-b.price );
+    }
+    return out;
+  }
+
+  // ----- เรนเดอร์สินค้า -----
+  const grid = $('#grid');
+  function render(){
+    const filtered = applyFilters(PRODUCTS);
+    $('#activeSummary').textContent = `${filtered.length} รายการ | อายุ ${state.ageMin}+ | น้ำตาล ≤ ${state.sugarMax}g | ≤ ${formatTHB(state.priceMax).replace('฿','฿')}`;
+    grid.setAttribute('aria-busy','true');
+    grid.innerHTML = '';
+    if(!filtered.length){
+      grid.innerHTML = `<div class="card" style="padding:20px"><strong>ไม่พบสินค้า</strong><p class="meta">ลองขยายช่วงน้ำตาล/ราคา หรือเอาตัวกรองบางอย่างออก</p></div>`;
+      grid.setAttribute('aria-busy','false'); return;
+    }
+    filtered.forEach(p=>{
+      const card = document.createElement('article');
+      card.className='card'; card.setAttribute('aria-label',p.name);
+      card.innerHTML = `
+        <div class="img" role="img" aria-label="${p.name}">${p.imageText}</div>
+        <div class="content">
+          <div class="row-b">
+            <div style="display:flex; flex-direction:column; gap:4px">
+              <strong>${p.name}</strong>
+              <div class="meta">ประเภท: ${p.type} • เหมาะอายุ ${p.ageMin}+ • น้ำตาล ${p.sugar}g</div>
+              ${p.allergens.length? `<div class="tag danger">สารก่อภูมิแพ้: ${p.allergens.join(', ')}</div>` : `<div class="tag ok">ไม่มีสารก่อภูมิแพ้หลัก</div>`}
+              <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="price">${formatTHB(p.price)}</div>
+              <div class="stock ${p.stock<=3?'low':''}">${p.stock>0? (p.stock<=3?'ใกล้หมด!':'มีสินค้า'): 'สินค้าหมด'}</div>
+            </div>
+          </div>
+          <div class="row-b">
+            <button class="btn secondary" data-nut="${p.id}" aria-label="ดูโภชนาการของ ${p.name}">โภชนาการ</button>
+            <button class="btn" ${p.stock<=0?'disabled':''} data-add="${p.id}" aria-label="เพิ่ม ${p.name} ลงรถเข็น">เพิ่มลงรถเข็น</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    // bind ปุ่ม
+    $$('button[data-add]').forEach(b=> b.onclick = ()=> addToCart(b.getAttribute('data-add')));
+    $$('button[data-nut]').forEach(b=> b.onclick = ()=> openNutrition(b.getAttribute('data-nut')));
+    grid.setAttribute('aria-busy','false');
+  }
+
+  // ----- โภชนาการ -----
+  const nutDialog = $('#nutritionDialog');
+  $('#closeNut').onclick = ()=> nutDialog.close();
+  function openNutrition(id){
+    const p = PRODUCTS.find(x=>x.id===id);
+    $('#nutriTitle').textContent = `โภชนาการ: ${p.name}`;
+    const n = p.nutrition;
+    $('#nutriBody').innerHTML = `
+      <div class="grid2">
+        <div class="bubble"><strong>พลังงาน</strong><br>${n.kcal} kcal</div>
+        <div class="bubble"><strong>น้ำตาล</strong><br>${n.sugar} g</div>
+        <div class="bubble"><strong>โปรตีน</strong><br>${n.protein} g</div>
+        <div class="bubble"><strong>ไขมัน</strong><br>${n.fat} g</div>
+        <div class="bubble"><strong>โซเดียม</strong><br>${n.sodium} mg</div>
+      </div>
+      <p class="note">* ข้อมูลเพื่อการจำลอง โปรดตรวจฉลากจริงก่อนบริโภค</p>
+    `;
+    if(typeof nutDialog.showModal === 'function') nutDialog.showModal();
+    else alert('พลังงาน: '+n.kcal+' kcal | น้ำตาล: '+n.sugar+' g');
+  }
+
+  // ----- รถเข็น -----
+  const cartPanel = $('#cartPanel');
+  const openCart = ()=> cartPanel.classList.add('open');
+  const closeCart = ()=> cartPanel.classList.remove('open');
+  $('#openCart').onclick = openCart; $('#fabCart').onclick = openCart; $('#closeCart').onclick = closeCart;
+
+  function addToCart(id){
+    const p = PRODUCTS.find(x=>x.id===id);
+    if(!p || p.stock<=0) return;
+    cart[id] = (cart[id]||0) + 1;
+    saveCart(); renderCart();
+    // แจ้งเตือนเล็กๆ
+    const name = p.name;
+    const toast = document.createElement('div');
+    toast.className='pill'; toast.style.position='fixed'; toast.style.left='50%'; toast.style.transform='translateX(-50%)';
+    toast.style.bottom='90px'; toast.style.zIndex='80'; toast.textContent = `+ เพิ่ม ${name} ในรถเข็น`;
+    document.body.appendChild(toast); setTimeout(()=> toast.remove(), 1200);
+  }
+  function decFromCart(id){
+    if(!cart[id]) return;
+    cart[id]--; if(cart[id]<=0) delete cart[id];
+    saveCart(); renderCart();
+  }
+  function saveCart(){ localStorage.setItem('cart', JSON.stringify(cart)); updateCount(); }
+  function updateCount(){
+    const count = Object.values(cart).reduce((a,b)=>a+b,0);
+    $('#cartCount').textContent = count;
+    $('#fabCount').textContent = count;
+  }
+
+  function renderCart(){
+    const list = $('#cartList'); list.innerHTML = '';
+    const items = Object.entries(cart).map(([id,qty])=>{
+      const p=PRODUCTS.find(x=>x.id===id); return {p,qty};
+    });
+    if(!items.length){ list.innerHTML = '<p class="meta">รถเข็นว่างเปล่า</p>'; updateTotals(); return; }
+    items.forEach(({p,qty})=>{
+      const row = document.createElement('div'); row.className='cart-item';
+      row.innerHTML = `
+        <div style="width:48px;height:48px;border-radius:10px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:11px">${p.imageText}</div>
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px">
+            <strong>${p.name}</strong> <span class="price">${formatTHB(p.price)}</span>
+          </div>
+          <div class="meta">น้ำตาล ${p.sugar}g • อายุ ${p.ageMin}+ ${p.stock<=3?'<span class="danger">• ใกล้หมด</span>':''}</div>
+          <div class="qty" aria-label="เปลี่ยนจำนวน">
+            <button aria-label="ลดจำนวน" data-dec="${p.id}">−</button>
+            <strong>${qty}</strong>
+            <button aria-label="เพิ่มจำนวน" data-inc="${p.id}">+</button>
+          </div>
+        </div>
+        <div><strong>${formatTHB(p.price*qty)}</strong></div>
+      `;
+      list.appendChild(row);
+    });
+    $$('button[data-dec]').forEach(b=> b.onclick = ()=> decFromCart(b.getAttribute('data-dec')));
+    $$('button[data-inc]').forEach(b=> b.onclick = ()=> addToCart(b.getAttribute('data-inc')));
+    updateTotals();
+  }
+
+  function cartSubtotal(){
+    return Object.entries(cart).reduce((sum,[id,qty])=>{
+      const p=PRODUCTS.find(x=>x.id===id); return sum + (p?p.price*qty:0);
+    },0);
+  }
+
+  function updateTotals(){
+    const sub = cartSubtotal();
+    $('#subtotal').textContent = formatTHB(sub);
+    // apply coupon
+    const code = ($('#coupon').dataset.ok==='1') ? $('#coupon').value.trim().toUpperCase(): '';
+    let discount = 0;
+    if(code && coupons[code]){
+      const c = coupons[code];
+      if(c.type==='percent') discount = Math.round(sub * (c.value/100));
+      if(c.type==='flat'){
+        // เงื่อนไขพิเศษ: SUGAR5 ใช้ได้เมื่อสินค้าทั้งหมดมีน้ำตาล ≤ 10g
+        const allLow = Object.entries(cart).every(([id])=>{
+          const p=PRODUCTS.find(x=>x.id===id); return p && p.sugar<=10;
+        });
+        discount = allLow ? c.value : 0;
+      }
+    }
+    $('#discount').textContent = '-'+formatTHB(discount);
+    $('#total').textContent = formatTHB(Math.max(0, sub - discount));
+  }
+
+  $('#applyCoupon').onclick = ()=>{
+    const code = $('#coupon').value.trim().toUpperCase();
+    if(!code || !coupons[code]){ alert('คูปองไม่ถูกต้อง'); $('#coupon').dataset.ok='0'; updateTotals(); return; }
+    $('#coupon').dataset.ok='1';
+    alert('ใช้คูปองสำเร็จ: ' + coupons[code].note);
+    updateTotals();
+  };
+
+  $('#checkout').onclick = ()=>{
+    if(!Object.keys(cart).length){ alert('รถเข็นว่าง'); return; }
+    alert('ชำระเงินสำเร็จ (จำลอง) ขอบคุณค่ะ/ครับ!');
+    for(const k in cart) delete cart[k];
+    saveCart(); renderCart();
+  };
+
+  // ----- ผู้ช่วยขาย (แชตแบบกฏง่าย) -----
+  const chat = $('#chat'), chatInput = $('#chatInput');
+  function pushBubble(text, me=false){
+    const div = document.createElement('div'); div.className = 'bubble' + (me?' me':''); div.textContent = text;
+    chat.appendChild(div); chat.scrollTop = chat.scrollHeight;
+  }
+  function assistantReply(text){
+    // เข้าใจ intent ง่ายๆ จากข้อความไทย/คำหลัก
+    const t = text.toLowerCase();
+    // ดึงเงื่อนไข
+    let age = /(\d+)[\s\-–to]{0,3}(\d+)?\s*ปี/.exec(t);
+    let ageVal = age ? Number(age[1]) : state.ageMin;
+    const lowSugar = t.includes('น้ำตาลต่ำ') || /ไม่เกิน\s*1?\d\s*g/.test(t);
+    const glutenFree = t.includes('ไม่มีกลูเตน') || t.includes('กลูเตนฟรี');
+    const halal = t.includes('ฮาลาล') || t.includes('halal');
+    const vegan = t.includes('วีแกน') || t.includes('มังสวิรัติ');
+    const budgetMatch = /ไม่เกิน\s*([0-9]{2,3})\s*บาท/.exec(t) || /<=\s*฿?([0-9]+)/.exec(t);
+    const budget = budgetMatch? Number(budgetMatch[1]) : state.priceMax;
+
+    // สร้างตัวกรองเฉพาะกิจ
+    const temp = {...state};
+    temp.ageMin = ageVal;
+    temp.sugarMax = lowSugar ? Math.min(state.sugarMax, 10) : state.sugarMax;
+    temp.priceMax = Math.min(state.priceMax, budget);
+    temp.dietary = { vegan: vegan || state.dietary.vegan, halal: halal || state.dietary.halal };
+    temp.avoid = { ...state.avoid, gluten: glutenFree || state.avoid.gluten };
+
+    let results = applyFiltersCustom(PRODUCTS, temp).slice(0,4);
+    if(!results.length){
+      // ผ่อนเงื่อนไขนิดหน่อย
+      temp.sugarMax = Math.max(12, temp.sugarMax);
+      temp.priceMax = Math.max(40, temp.priceMax);
+      results = applyFiltersCustom(PRODUCTS, temp).slice(0,4);
+    }
+
+    if(!results.length){
+      pushBubble('ยังไม่พบตัวเลือกตามเงื่อนไข ลองขยายงบประมาณหรือลดข้อจำกัดดูไหมคะ/ครับ?');
+      return;
+    }
+    const lines = results.map(p=>`• ${p.name} (${p.type}) — ${formatTHB(p.price)}, น้ำตาล ${p.sugar}g, อายุ ${p.ageMin}+ ${p.stock<=3?'[ใกล้หมด]':''}`);
+    pushBubble(`ข้อเสนอสำหรับคุณ:\n${lines.join('\n')}\n\nอยากให้เพิ่มสินค้าชิ้นไหนลงรถเข็น พิมพ์รหัส เช่น "เพิ่ม ${results[0].id}"`);
+  }
+  function applyFiltersCustom(list, s){
+    return list.filter(p=>{
+      if(p.ageMin > s.ageMin) return false;
+      if(p.sugar > s.sugarMax) return false;
+      if(p.price > s.priceMax) return false;
+      if(s.dietary.vegan && !p.dietary.vegan) return false;
+      if(s.dietary.halal && !p.dietary.halal) return false;
+      if(s.avoid.gluten && p.allergens.includes('กลูเตน')) return false;
+      return true;
+    }).sort((a,b)=> (b.stock>0)-(a.stock>0) || a.price-b.price);
+  }
+
+  $('#chatSend').onclick = ()=>{
+    const msg = chatInput.value.trim(); if(!msg) return;
+    pushBubble(msg, true);
+    // คำสั่งพิเศษ: "เพิ่ม <รหัส>"
+    const addCmd = /เพิ่ม\s+([A-Z]{2}\d{3})/i.exec(msg);
+    if(addCmd){
+      const id = addCmd[1].toUpperCase();
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(p && p.stock>0){ addToCart(id); pushBubble(`เพิ่ม ${p.name} ลงรถเข็นเรียบร้อย`); openCart(); return; }
+      pushBubble('ไม่พบสินค้าหรือสินค้าหมดค่ะ/ครับ');
+      return;
+    }
+    assistantReply(msg);
+    chatInput.value='';
+  };
+  $$('.quick button').forEach(b => b.onclick = ()=>{ chatInput.value=b.dataset.msg; $('#chatSend').click(); });
+  $('#suggest').onclick = ()=>{
+    const hint = `แนะนำสำหรับอายุ ${state.ageMin}+ น้ำตาล ≤ ${state.sugarMax}g งบ ≤ ${state.priceMax} บาท`;
+    pushBubble(hint, true); assistantReply(hint);
+  };
+
+  // ----- FAB & เปิดครั้งแรก -----
+  function initCounts(){ updateCount(); renderCart(); }
+  render(); initCounts();
+
+  // คีย์ชอร์ตคัต
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='/' && document.activeElement.tagName!=='INPUT'){ e.preventDefault(); $('#q').focus(); }
+    if(e.key==='c' && (e.metaKey||e.ctrlKey)) openCart();
+  });
+
+  // ลอจิกเล็กๆ ป้องกัน error resetFilters (เช็ค id ที่ไม่มี)
+  const filtersBox = document.createElement('div'); filtersBox.id='filters'; document.body.appendChild(filtersBox);
+  </script>
+</body>
+</html>
